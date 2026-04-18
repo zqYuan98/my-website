@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lobster Nav
 
-## Getting Started
+一个适合个人与少量共享的导航网站，用来替代 Edge 收藏夹。
 
-First, run the development server:
+## 特性
+
+- 分类、标签、置顶、搜索
+- 网站与文章统一收纳
+- `/admin` 管理页
+- SQLite 持久化
+- Docker 部署到 VPS
+
+## 本地运行
 
 ```bash
+npm install
+cp .env.example .env
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+默认管理口令读取 `ADMIN_PASSWORD`。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Edge 收藏夹导入
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. 在 Edge 中打开“收藏夹管理”。
+2. 使用“导出收藏夹”得到 HTML 文件。
+3. 登录 `/admin` 后点击“导入 Edge 收藏夹”。
+4. 上传 HTML，先在预览页检查分类建议、重复项、标签和导入决定。
+5. 确认无误后再执行“确认导入全部”。
 
-## Learn More
+注意：
+- 导入不会直接覆盖现有收藏。
+- 检测到重复 URL 时会先标记出来，默认不会自动覆写。
+- AI 建议是可选的，只用于补充分类和标签建议。
 
-To learn more about Next.js, take a look at the following resources:
+## AI 导入建议配置
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+导入功能的 AI 建议是可选的，并且只用于给出分类建议，不会直接写入正式书签数据。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+需要启用时，在 `.env` 中配置：
 
-## Deploy on Vercel
+```bash
+AI_PROVIDER=deepseek
+AI_BASE_URL=https://api.deepseek.com/v1
+AI_API_KEY=your-key
+AI_MODEL=deepseek-chat
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+如果未配置这些变量，导入流程仍可继续运行，只使用规则分类结果。
+AI 返回异常时也不会阻断整个导入流程。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 管理后台
+
+- `/admin` 需要 `ADMIN_PASSWORD`
+- `/admin/import` 与 `/admin/import/[jobId]` 同样受后台鉴权保护
+- 导入完成后，首页 `/` 会立即显示新写入的收藏项
+
+## Docker
+
+```bash
+docker compose up -d --build
+```
+
+首次运行会自动创建 `data/app.db`。

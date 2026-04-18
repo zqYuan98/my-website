@@ -1,0 +1,13 @@
+services:
+  lobster-nav:
+    build: .
+    container_name: lobster-nav
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: /app/data/app.db
+      ADMIN_PASSWORD: change-me-now
+      SESSION_SECRET: replace-with-a-long-random-string
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
